@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>多学科科学语料库项目预算对比报告</title>
+<style>
+/* ── Reset & Variables ───────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --blue-dark:   #1F4E79;
+  --blue-mid:    #2E75B6;
+  --blue-light:  #D5E8F0;
+  --blue-pale:   #EBF4FB;
+  --green-bg:    #C6EFCE;  --green-text:  #1E6B17;
+  --yellow-bg:   #FFEB9C;  --yellow-text: #7D5C00;
+  --red-bg:      #FFC7CE;  --red-text:    #9C0006;
+  --gray-50:     #F8FAFC;  --gray-100: #F1F5F9;
+  --gray-200:    #E2E8F0;  --gray-400: #94A3B8;
+  --gray-600:    #475569;  --gray-800: #1E293B;
+  --sidebar-w:   264px;
+}
+html { scroll-behavior: smooth; font-size: 14px; }
+body {
+  font-family: 'Microsoft YaHei','PingFang SC','Noto Sans SC',system-ui,sans-serif;
+  line-height: 1.75;
+  color: var(--gray-800);
+  background: var(--gray-50);
+  display: flex;
+  min-height: 100vh;
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   SIDEBAR
+   ──────────────────────────────────────────────────────────────────────────── */
+#sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  background: var(--blue-dark);
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+#sidebar .sidebar-top {
+  padding: 18px 16px 12px;
+  border-bottom: 1px solid rgba(255,255,255,.12);
+  flex-shrink: 0;
+}
+.sidebar-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #93C5FD;
+  letter-spacing: .04em;
+  line-height: 1.4;
+}
+.sidebar-sub { font-size: 11px; color: var(--gray-400); margin-top: 3px; }
+
+/* nav scroll area */
+#sidebar nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: 8px 0 4px;
+}
+#sidebar nav::-webkit-scrollbar { width: 3px; }
+#sidebar nav::-webkit-scrollbar-thumb { background: rgba(255,255,255,.18); border-radius: 2px; }
+
+.nav-group { margin: 4px 0; }
+.nav-label {
+  padding: 6px 16px 3px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #64748B;
+}
+nav a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px 6px 16px;
+  font-size: 12.5px;
+  color: #CBD5E1;
+  text-decoration: none;
+  border-left: 3px solid transparent;
+  transition: background .12s, color .12s, border-color .12s;
+  white-space: nowrap;
+  overflow: hidden;
+}
+nav a .nav-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  background: rgba(255,255,255,.12);
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 700;
+  flex-shrink: 0;
+  letter-spacing: 0;
+  color: #93C5FD;
+}
+nav a .nav-text { overflow: hidden; text-overflow: ellipsis; }
+nav a:hover { color: #fff; background: rgba(255,255,255,.08); border-left-color: #60A5FA; }
+nav a.active { color: #fff; background: rgba(255,255,255,.12); border-left-color: #60A5FA; font-weight: 600; }
+nav a.active .nav-num { background: #60A5FA; color: var(--blue-dark); }
+
+/* ── Color legend in sidebar ────────────────────────────────────────────────── */
+.legend {
+  flex-shrink: 0;
+  padding: 12px 16px 14px;
+  border-top: 1px solid rgba(255,255,255,.12);
+  background: rgba(0,0,0,.15);
+}
+.legend-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: #64748B;
+  margin-bottom: 8px;
+}
+.legend-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-bottom: 6px;
+  font-size: 11.5px;
+  line-height: 1.5;
+}
+.legend-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 20px;
+  border-radius: 4px;
+  font-size: 12px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.legend-dot.ok  { background: var(--green-bg);  }
+.legend-dot.warn{ background: var(--yellow-bg); }
+.legend-dot.err { background: var(--red-bg);    }
+.legend-desc { color: #94A3B8; }
+.legend-desc strong { color: #CBD5E1; display: block; font-size: 11.5px; }
+
+.sidebar-footer {
+  flex-shrink: 0;
+  padding: 8px 16px;
+  font-size: 10.5px;
+  color: #475569;
+  border-top: 1px solid rgba(255,255,255,.06);
+  text-align: right;
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+   MAIN CONTENT
+   ──────────────────────────────────────────────────────────────────────────── */
+#main { flex: 1; overflow-x: hidden; min-width: 0; }
+
+/* Page header */
+.page-header {
+  background: linear-gradient(135deg, var(--blue-dark) 0%, #2563AB 100%);
+  padding: 44px 48px 36px;
+  color: white;
+}
+.page-header h1 {
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.35;
+  margin-bottom: 10px;
+}
+.page-header .meta { font-size: 12.5px; opacity: .75; margin-bottom: 22px; }
+.totals-bar { display: flex; gap: 16px; flex-wrap: wrap; }
+.total-chip {
+  background: rgba(255,255,255,.14);
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 10px;
+  padding: 10px 18px;
+  font-size: 12.5px;
+  min-width: 160px;
+}
+.total-chip strong { display: block; font-size: 22px; font-weight: 700; margin: 2px 0 0; letter-spacing: -.5px; }
+
+/* Article */
+article { padding: 36px 48px 80px; max-width: 900px; }
+
+/* ── Sections ─────────────────────────────────────────────────────────────── */
+section { margin-bottom: 52px; }
+section + section { border-top: 2px solid var(--gray-200); padding-top: 44px; }
+
+/* Section heading with clickable anchor on the LEFT */
+h2.sec-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--blue-dark);
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+}
+/* Anchor icon – shows on hover of heading */
+h2.sec-title .anchor {
+  position: absolute;
+  left: -28px;
+  width: 24px;
+  height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--blue-mid);
+  font-size: 16px;
+  opacity: 0;
+  transition: opacity .15s;
+  text-decoration: none;
+  border-radius: 4px;
+  background: var(--blue-light);
+  font-weight: 400;
+}
+h2.sec-title:hover .anchor { opacity: 1; }
+h2.sec-title .sec-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  padding: 2px 8px;
+  background: var(--blue-dark);
+  color: white;
+  font-size: 12px;
+  font-weight: 700;
+  border-radius: 5px;
+  flex-shrink: 0;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background .15s;
+}
+h2.sec-title .sec-num:hover { background: var(--blue-mid); }
+
+/* Section summary bar */
+.sec-summary {
+  padding: 10px 14px;
+  background: var(--blue-pale);
+  border-left: 4px solid var(--blue-mid);
+  border-radius: 0 6px 6px 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--blue-dark);
+  margin-bottom: 14px;
+}
+/* Note block */
+.sec-note {
+  font-size: 13px;
+  color: var(--gray-600);
+  background: var(--gray-100);
+  border-left: 3px solid var(--gray-400);
+  border-radius: 0 6px 6px 0;
+  padding: 10px 14px;
+  margin-bottom: 20px;
+  line-height: 1.7;
+}
+
+h3 {
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--blue-mid);
+  margin: 28px 0 12px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--blue-light);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: relative;
+}
+h3 .anchor {
+  position: absolute;
+  left: -24px;
+  font-size: 13px;
+  color: var(--blue-mid);
+  opacity: 0;
+  transition: opacity .15s;
+  text-decoration: none;
+  padding: 0 4px;
+}
+h3:hover .anchor { opacity: 1; }
+
+h4 {
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #2D6A4F;
+  margin: 20px 0 10px;
+  padding: 4px 10px;
+  background: #D8F3DC;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+p { margin-bottom: 12px; font-size: 13.5px; }
+ul { padding-left: 20px; margin-bottom: 14px; }
+li { margin-bottom: 7px; font-size: 13.5px; }
+strong { color: var(--gray-800); }
+
+/* ── Tables ─────────────────────────────────────────────────────────────────── */
+.tbl-wrap {
+  overflow-x: auto;
+  margin: 12px 0 22px;
+  border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.08), 0 0 0 1px rgba(0,0,0,.05);
+}
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+thead th {
+  background: var(--blue-light);
+  color: var(--blue-dark);
+  font-weight: 700;
+  padding: 9px 12px;
+  text-align: left;
+  white-space: nowrap;
+  border-bottom: 2px solid #AED6EF;
+}
+thead th:first-child { border-radius: 8px 0 0 0; }
+thead th:last-child  { border-radius: 0 8px 0 0; }
+tbody tr { border-bottom: 1px solid var(--gray-200); transition: background .1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:nth-child(even) { background: #FAFCFE; }
+tbody tr:hover { background: var(--blue-pale) !important; }
+td { padding: 8px 12px; vertical-align: top; font-size: 13px; }
+tfoot td { font-weight: 700; background: #EEF4FA; border-top: 2px solid var(--blue-light); }
+
+/* Row-level status left border */
+tr.row-ok   > td:first-child { border-left: 3px solid #52B350; }
+tr.row-warn > td:first-child { border-left: 3px solid #E6A817; }
+tr.row-err  > td:first-child { border-left: 3px solid #E05252; }
+tr.row-total { background: #E9F0F8 !important; }
+tr.row-total td { font-weight: 700; }
+
+/* ── Status badges ───────────────────────────────────────────────────────────── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.badge.ok   { background: var(--green-bg);  color: var(--green-text);  }
+.badge.warn { background: var(--yellow-bg); color: var(--yellow-text); }
+.badge.err  { background: var(--red-bg);    color: var(--red-text);    }
+.badge.mix-we { background: #FCE4D6; color: #843C0C; }
+.badge.mix-ew { background: #FFF2CC; color: #7D5C00; }
+
+/* ── Callout boxes ───────────────────────────────────────────────────────────── */
+.callout {
+  border-radius: 8px;
+  padding: 13px 16px;
+  margin: 14px 0;
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+.callout.ok   { background: #EBF7EE; border-left: 4px solid #52B350; }
+.callout.warn { background: #FFFBEC; border-left: 4px solid #E6A817; }
+.callout.err  { background: #FEF0F0; border-left: 4px solid #E05252; }
+.callout.info { background: var(--blue-pale); border-left: 4px solid var(--blue-mid); }
+
+/* ── Executive Summary Cards ─────────────────────────────────────────────────── */
+.exec-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin: 20px 0 8px;
+}
+.finding-card {
+  background: white;
+  border: 1px solid var(--gray-200);
+  border-radius: 10px;
+  padding: 16px 18px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  box-shadow: 0 1px 3px rgba(0,0,0,.05);
+  transition: box-shadow .15s;
+}
+.finding-card:hover { box-shadow: 0 3px 10px rgba(0,0,0,.1); }
+.finding-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px; height: 24px;
+  background: var(--blue-dark);
+  color: white;
+  border-radius: 50%;
+  font-size: 12px;
+  font-weight: 700;
+  margin-bottom: 9px;
+}
+
+/* ── Indent for sub-rows ─────────────────────────────────────────────────────── */
+.indent { padding-left: 24px !important; color: var(--gray-600); }
+
+/* ── Back to top button ──────────────────────────────────────────────────────── */
+#back-top {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  width: 38px; height: 38px;
+  background: var(--blue-dark);
+  color: white;
+  border: none;
+  border-radius: 50%;
+  font-size: 18px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0,0,0,.25);
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .2s, transform .2s;
+  z-index: 100;
+}
+#back-top.show { opacity: 1; transform: translateY(0); }
+#back-top:hover { background: var(--blue-mid); }
+
+/* ── Print ───────────────────────────────────────────────────────────────────── */
+@media print {
+  #sidebar, #back-top { display: none; }
+  article { padding: 20px; max-width: 100%; }
+  .page-header { padding: 20px; }
+  h2.sec-title .anchor, h3 .anchor { display: none; }
+  section + section { break-before: auto; }
+}
+
+@media (max-width: 760px) {
+  #sidebar { display: none; }
+  article { padding: 20px 16px; }
+  .page-header { padding: 24px 16px; }
+  .exec-grid { grid-template-columns: 1fr; }
+  h2.sec-title .anchor { display: none; }
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════════════════════════
+     SIDEBAR
+     ══════════════════════════════════════════════════════════════════════════════ -->
+<div id="sidebar">
+  <div class="sidebar-top">
+    <div class="sidebar-title">科学语料库项目</div>
+    <div class="sidebar-sub">预算对比分析报告 · 2026-06</div>
+  </div>
+
+  <nav id="sidenav">
+    <div class="nav-group">
+      <a href="#exec"><span class="nav-num">摘</span><span class="nav-text">执行摘要</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">各科目分析</div>
+      <a href="#s1"><span class="nav-num">一</span><span class="nav-text">硬件设备购置费</span></a>
+      <a href="#s2"><span class="nav-num">二</span><span class="nav-text">软件购置费</span></a>
+      <a href="#s3"><span class="nav-num">三</span><span class="nav-text">定制软件开发费</span></a>
+      <a href="#s4"><span class="nav-num">四</span><span class="nav-text">技术外协费</span></a>
+      <a href="#s5"><span class="nav-num">五</span><span class="nav-text">数据采购费</span></a>
+      <a href="#s6"><span class="nav-num">六</span><span class="nav-text">数据加工费</span></a>
+      <a href="#s7"><span class="nav-num">七</span><span class="nav-text">算力租赁费</span></a>
+    </div>
+    <div class="nav-group">
+      <div class="nav-label">综合结论</div>
+      <a href="#s8"><span class="nav-num">八</span><span class="nav-text">综合调整建议</span></a>
+      <a href="#s8-2"><span class="nav-num" style="font-size:9px">8.2</span><span class="nav-text">必须立即处理</span></a>
+      <a href="#s8-3"><span class="nav-num" style="font-size:9px">8.3</span><span class="nav-text">待确认事项</span></a>
+      <a href="#s8-4"><span class="nav-num" style="font-size:9px">8.4</span><span class="nav-text">整体金额预估</span></a>
+    </div>
+  </nav>
+
+  <!-- Color Legend -->
+  <div class="legend">
+    <div class="legend-title">颜色说明</div>
+    <div class="legend-row">
+      <div class="legend-dot ok">✅</div>
+      <div class="legend-desc">
+        <strong>绿色 — 可满足</strong>
+        可研预算已覆盖，无需调整
+      </div>
+    </div>
+    <div class="legend-row">
+      <div class="legend-dot warn">⚠️</div>
+      <div class="legend-desc">
+        <strong>黄色 — 需调整</strong>
+        金额或归类存在差距，需核查确认
+      </div>
+    </div>
+    <div class="legend-row">
+      <div class="legend-dot err">❌</div>
+      <div class="legend-desc">
+        <strong>红色 — 不满足</strong>
+        超范围、归类错误或不合规，必须处理
+      </div>
+    </div>
+  </div>
+
+  <div class="sidebar-footer">更新：2026-06-26</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════════════
+     MAIN
+     ══════════════════════════════════════════════════════════════════════════════ -->
+<div id="main">
+
+<div class="page-header">
+  <h1>多学科科学语料库项目<br>预算对比汇报报告</h1>
+  <div class="meta">对比来源：老师申报汇总表（V3）vs 项目可研报告预算核心表（V2）</div>
+  <div class="totals-bar">
+    <div class="total-chip">老师申报合计<strong>50,400.67 万元</strong></div>
+    <div class="total-chip">可研报告合计<strong>59,590 万元</strong></div>
+    <div class="total-chip">总差值<strong>+9,189 万元</strong></div>
+  </div>
+</div>
+
+<article>
+
+<!-- ══ 执行摘要 ═════════════════════════════════════════════════════════════════ -->
+<section id="exec">
+  <h2 class="sec-title">
+    <a class="anchor" href="#exec" title="复制链接">§</a>
+    <a class="sec-num" href="#exec">摘要</a>
+    执行摘要
+  </h2>
+
+  <div class="tbl-wrap">
+    <table>
+      <thead><tr><th>科目</th><th>老师申报（万）</th><th>可研（万）</th><th>差值</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr class="row-warn"><td>硬件设备购置费</td><td>6,723.85</td><td>6,997</td><td>+273</td><td><span class="badge warn">⚠️ 需调整</span></td></tr>
+        <tr class="row-err"><td>软件购置费</td><td>1,724.02</td><td>2,505</td><td>+781</td><td><span class="badge mix-we">❌+⚠️ 混合</span></td></tr>
+        <tr class="row-err"><td>定制软件开发费</td><td>7,608.70</td><td>18,285</td><td>+10,676</td><td><span class="badge mix-ew">⚠️+❌ 混合</span></td></tr>
+        <tr class="row-warn"><td>技术外协费</td><td>6,169.25</td><td>5,000</td><td>-1,169</td><td><span class="badge warn">⚠️ 需调整</span></td></tr>
+        <tr class="row-err"><td>数据采购费</td><td>8,710.84</td><td>6,991</td><td>-1,720</td><td><span class="badge err">❌ 有问题</span></td></tr>
+        <tr class="row-err"><td>数据加工费</td><td>14,870.57</td><td>10,887</td><td>-3,984</td><td><span class="badge err">❌ 有问题</span></td></tr>
+        <tr class="row-warn"><td>算力租赁费</td><td>4,593.44</td><td>4,917</td><td>+324</td><td><span class="badge warn">⚠️ 需调整</span></td></tr>
+      </tbody>
+      <tfoot><tr><td><strong>合计</strong></td><td><strong>50,400.67</strong></td><td><strong>59,590</strong></td><td><strong>+9,189</strong></td><td></td></tr></tfoot>
+    </table>
+  </div>
+
+  <p><strong>四条核心发现：</strong></p>
+  <div class="exec-grid">
+    <div class="finding-card">
+      <div class="finding-num">1</div>
+      <strong>老师系统性低报定制软件开发</strong><br>
+      7,609 万 vs 可研 18,285 万，差距 <strong>140%</strong>，是两份文件最大缺口来源，建议向可研靠拢补报。
+    </div>
+    <div class="finding-card">
+      <div class="finding-num">2</div>
+      <strong>约 4,375 万存在跨科目归类错误</strong><br>
+      实验表征测试→技术外协、肿瘤基因组数据→数据采购等，需重新移表，不影响总额但各科目数字大幅变化。
+    </div>
+    <div class="finding-card">
+      <div class="finding-num">3</div>
+      <strong>算力平台全面不符</strong><br>
+      老师大量申报 NVIDIA GPU，可研全部要求华为昇腾 910B，需逐学科制定切换方案。
+    </div>
+    <div class="finding-card">
+      <div class="finding-num">4</div>
+      <strong>约 1,800 万超范围申报需清理</strong><br>
+      地理定制开发超范围（~835 万）、化学实验室管理软件（429 万）、地理城市感知数据（~400 万）等，均与语料库建设无关。
+    </div>
+  </div>
+</section>
+
+<!-- ══ 一、硬件 ══════════════════════════════════════════════════════════════════ -->
+<section id="s1">
+  <h2 class="sec-title">
+    <a class="anchor" href="#s1" title="复制链接">§</a>
+    <a class="sec-num" href="#s1">一</a>
+    硬件设备购置费
+  </h2>
+  <div class="sec-summary">老师申报：6,723.85 万　|　可研：6,997 万　|　差值：+273.15 万（+3.9%）</div>
+  <div class="sec-note">两份文件口径有根本差异：老师申报中的 GPU 类设备在可研中统一改为<strong>算力租赁</strong>，存储类设备改为<strong>集中采购</strong>，因此本节拆为"存储"与"GPU/算力"两部分分析。</div>
+
+  <h3 id="s1-1"><a class="anchor" href="#s1-1">§</a>1.1 存储设备</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>项目</th><th>金额（万元）</th></tr></thead>
+    <tbody>
+      <tr class="row-total"><td><strong>老师申报存储小计（可识别）</strong></td><td><strong>2,388</strong></td></tr>
+      <tr><td class="indent">— 数学</td><td>420</td></tr>
+      <tr><td class="indent">— 化学</td><td>478</td></tr>
+      <tr><td class="indent">— 天文</td><td>200</td></tr>
+      <tr><td class="indent">— 地理</td><td>220</td></tr>
+      <tr><td class="indent">— 生物</td><td>1,070</td></tr>
+      <tr><td class="indent">— 物理</td><td>未拆分（含在 1,974 万整体申报内）</td></tr>
+      <tr class="row-total"><td><strong>可研集中采购存储小计</strong></td><td><strong>4,300</strong></td></tr>
+      <tr><td class="indent">— 冷备硬盘系统（长期归档）</td><td>2,000</td></tr>
+      <tr><td class="indent">— 低速存储系统（中频调用）</td><td>1,500</td></tr>
+      <tr><td class="indent">— 高速存储系统（在线热数据）</td><td>800</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout ok">✅ <strong>结论：可满足</strong> — 可研存储（4,300 万）覆盖老师可识别需求（2,388 万），余量约 1,912 万，无需调减。</div>
+
+  <h3 id="s1-2"><a class="anchor" href="#s1-2">§</a>1.2 GPU / 算力</h3>
+  <p>老师硬件表中的 GPU 设备改为算力租赁口径比对：</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>项目</th><th>金额（万元）</th></tr></thead>
+    <tbody>
+      <tr><td>老师算力租赁表合计（同口径）</td><td>4,593</td></tr>
+      <tr><td>可研算力租赁合计</td><td>4,917</td></tr>
+      <tr class="row-total"><td><strong>差值</strong></td><td><strong>-324（-6.6%）</strong></td></tr>
+    </tbody>
+  </table></div>
+  <p>可研算力租赁明细（共 203 台，全为昇腾 910B）：</p>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>平台</th><th>数量</th><th>周期</th><th>单价</th><th>金额（万元）</th></tr></thead>
+    <tbody>
+      <tr><td>国家超算中心</td><td>20 台</td><td>8 月</td><td>3 万/台/月</td><td>480</td></tr>
+      <tr><td>华为</td><td>20 台</td><td>8 月</td><td>3 万/台/月</td><td>480</td></tr>
+      <tr><td>国家超算中心</td><td>102 台</td><td>8 月</td><td>3 万/台/月</td><td>2,448</td></tr>
+      <tr><td>华为</td><td>20 台</td><td>8 月</td><td>3 万/台/月</td><td>480</td></tr>
+      <tr><td>鹏城云脑</td><td>15 台</td><td>9 月</td><td>3 万/台/月</td><td>405</td></tr>
+      <tr><td>国家超算中心</td><td>14 台</td><td>8 月</td><td>3 万/台/月</td><td>336</td></tr>
+      <tr><td>华为</td><td>12 台</td><td>8 月</td><td>3 万/台/月</td><td>288</td></tr>
+    </tbody>
+    <tfoot><tr><td><strong>合计</strong></td><td><strong>203 台</strong></td><td></td><td></td><td><strong>4,917</strong></td></tr></tfoot>
+  </table></div>
+  <div class="callout warn">⚠️ <strong>结论：可调整（差距 6.6%，在 10% 以内）</strong> — 需注意老师申报中有英伟达 A100/A800 等型号，可研全部为国产昇腾 910B，需老师接受平台切换。</div>
+
+  <h3 id="s1-3"><a class="anchor" href="#s1-3">§</a>1.3 可研完全不涉及的其他硬件</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>学科</th><th>设备类型</th><th>金额（万元）</th></tr></thead>
+    <tbody>
+      <tr class="row-err"><td>物理</td><td>整体硬件申报（未拆分设备明细）</td><td><strong>1,974</strong></td></tr>
+      <tr class="row-warn"><td>化学</td><td>CPU 服务器、工作站、超算节点、交换机、扫描仪等</td><td>~267</td></tr>
+      <tr class="row-warn"><td>天文</td><td>CPU 服务器</td><td>160</td></tr>
+      <tr class="row-warn"><td>地理</td><td>仿真平台、数据采集实验台、数字化终端</td><td>100</td></tr>
+    </tbody>
+    <tfoot><tr><td><strong>合计</strong></td><td></td><td><strong>~2,501</strong></td></tr></tfoot>
+  </table></div>
+  <div class="callout err">❌ <strong>结论：需处理</strong><br>
+    • <strong>物理 1,974 万</strong>：整体填报无法拆分对应，建议请物理学科补充设备明细后重新对应。<br>
+    • <strong>其他约 527 万</strong>：CPU 服务器、工作站等可研未纳入，建议删除或单独说明用途。
+  </div>
+</section>
+
+<!-- ══ 二、软件 ══════════════════════════════════════════════════════════════════ -->
+<section id="s2">
+  <h2 class="sec-title">
+    <a class="anchor" href="#s2" title="复制链接">§</a>
+    <a class="sec-num" href="#s2">二</a>
+    软件购置费
+  </h2>
+  <div class="sec-summary">老师申报：1,724.02 万　|　可研：2,505 万　|　差值：+780.98 万（+45.3%）</div>
+  <div class="sec-note">两份文件软件类型完全不同：老师申报的是<strong>学科专用科研软件</strong>，可研采购的是<strong>语料库平台基础设施软件</strong>。两者互不覆盖也不冲突。</div>
+
+  <h3 id="s2-1"><a class="anchor" href="#s2-1">§</a>2.1 老师申报 vs 可研：逐学科对比</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>学科</th><th>老师申报（万）</th><th>可研对应金额</th><th>状态</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr class="row-ok"><td>数学</td><td>0</td><td>—</td><td><span class="badge ok">✅ 满足</span></td><td>未申报，无需处理</td></tr>
+      <tr class="row-warn"><td>物理</td><td>240</td><td>200</td><td><span class="badge warn">⚠️ 差16.7%</span></td><td>可研有思维链生成+实验解析工具，略有差距</td></tr>
+      <tr class="row-err"><td>化学</td><td>1,247</td><td>0</td><td><span class="badge err">❌ 无对应</span></td><td>全为科研专用软件，可研无对应</td></tr>
+      <tr class="row-ok"><td>天文</td><td>0</td><td>—</td><td><span class="badge ok">✅ 满足</span></td><td>未申报，无需处理</td></tr>
+      <tr class="row-err"><td>地理</td><td>207</td><td>0</td><td><span class="badge err">❌ 无对应</span></td><td>GIS/仿真软件，可研无对应</td></tr>
+      <tr class="row-err"><td>生物</td><td>30</td><td>0</td><td><span class="badge err">❌ 无对应</span></td><td>生信分析套件，可研无对应</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="s2-2"><a class="anchor" href="#s2-2">§</a>2.2 化学/地理/生物的学科专用软件——细分三类处理</h3>
+  <p>老师软件购置申报中化学 1,247 万、地理 207 万、生物 30 万，共约 <strong>1,484 万</strong>：</p>
+
+  <h4>A 类：数据库授权（约 57 万）— 归类错误，对应可研数据采购</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>品目</th><th>金额（万元）</th><th>可研数据采购对应</th></tr></thead>
+    <tbody>
+      <tr class="row-ok"><td>剑桥晶体结构数据库 CSD</td><td>13.95</td><td>可研 item 5：晶体结构数据库 ✅</td></tr>
+      <tr class="row-ok"><td>晶体结构数据库/API 许可</td><td>14.00</td><td>可研 item 5：晶体结构数据库 ✅</td></tr>
+      <tr class="row-ok"><td>化学文献与反应数据库许可</td><td>10.50</td><td>可研 item 7：化学期刊全文包 ✅</td></tr>
+      <tr class="row-warn"><td>专利与临床情报分析平台</td><td>10.50</td><td>可研数据采购无专利库 ⚠️</td></tr>
+      <tr class="row-err"><td>HSC 热力学数据库</td><td>1.00</td><td>可研无 ❌</td></tr>
+      <tr class="row-err"><td>材料知识图谱向量检索数据库</td><td>7.00</td><td>可研无 ❌</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout warn">⚠️ <strong>处理建议：</strong>CSD 等数据库授权（约 38 万）从软件购置移至数据采购；其余（约 19 万）核实是否必要。</div>
+
+  <h4>B 类：科研仿真/计算软件（约 779 万）— 可研无任何对应，需决策</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>学科</th><th>品目</th><th>金额（万元）</th></tr></thead>
+    <tbody>
+      <tr><td>化学</td><td>Ansys HFSS 仿真软件</td><td>240</td></tr>
+      <tr><td>化学</td><td>Materials Studio（7 项）</td><td>283</td></tr>
+      <tr><td>化学</td><td>COMSOL（3 项）、VASP（3 项）、Gaussian、Molpro</td><td>87</td></tr>
+      <tr><td>化学</td><td>MATLAB（3 项）</td><td>36</td></tr>
+      <tr><td>地理</td><td>ArcGIS、ENVI</td><td>27</td></tr>
+      <tr><td>地理</td><td>COMSOL、电磁仿真软件</td><td>35</td></tr>
+      <tr><td>地理</td><td>空间科学分析、行星遥感、科学计算工具箱等</td><td>45</td></tr>
+      <tr><td>生物</td><td>生物信息学专业分析套件</td><td>15</td></tr>
+    </tbody>
+    <tfoot><tr><td><strong>合计</strong></td><td></td><td><strong>~779</strong></td></tr></tfoot>
+  </table></div>
+  <div class="callout err">❌ <strong>需要决策：</strong>若用于<strong>生成语料库训练数据</strong> → 应补入可研；若属于<strong>老师日常科研工具</strong> → 应从申报中删除。</div>
+
+  <h4>C 类：实验室管理平台（429 万）— 建议直接删除</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>品目</th><th>金额（万元）</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr class="row-err"><td>Hermite+UniLab 全模块（ELN/LIMS）</td><td>204</td><td>实验室信息管理系统，与语料库无关</td></tr>
+      <tr class="row-err"><td>电子实验记录软件（ELN）</td><td>225</td><td>实验记录平台，与语料库无关</td></tr>
+    </tbody>
+    <tfoot><tr><td><strong>合计</strong></td><td><strong>429</strong></td><td>建议整体删除</td></tr></tfoot>
+  </table></div>
+
+  <h3 id="s2-3"><a class="anchor" href="#s2-3">§</a>2.3 可研平台基础设施软件（2,305 万）——与老师申报不冲突</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>可研平台软件</th><th>可研金额（万）</th><th>老师等效申报</th><th>老师申报在哪张表</th></tr></thead>
+    <tbody>
+      <tr><td>文本解析/清洗工具</td><td>260</td><td>1,146 万（远超）</td><td>技术外协（外包劳务）</td></tr>
+      <tr><td>数据标注平台</td><td>250</td><td>287 万</td><td>定制开发 + 技术外协 + 数据加工</td></tr>
+      <tr><td>知识图谱/数据管理软件</td><td>200</td><td>350 万</td><td>定制软件开发</td></tr>
+      <tr><td>OCR/公式识别软件</td><td>60</td><td>447 万（远超）</td><td>技术外协 + 数据加工</td></tr>
+      <tr><td>数据安全/合规软件</td><td>100</td><td>75 万</td><td>技术外协</td></tr>
+      <tr class="row-err"><td>大模型训练平台（火山方舟）</td><td>420</td><td><strong>60 万（严重不足）</strong></td><td>零星定制开发</td></tr>
+      <tr class="row-err"><td>CI/CD + 运维 + 监控工具</td><td>345</td><td><strong>52 万（严重不足）</strong></td><td>零星定制开发</td></tr>
+      <tr><td>多模态对齐、图像识别等</td><td>250</td><td>42 万</td><td>技术外协 + 数据加工</td></tr>
+      <tr class="row-err"><td>数据采集引擎/API/微服务等</td><td>320</td><td><strong>0 万（完全空白）</strong></td><td>无</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout info">💡 <strong>关键结论：可研买工具，老师买服务，两者互补，不是重复预算，不能互抵。</strong>大模型训练平台、CI/CD、运维等基础设施（~1,335 万）老师未意识到需要申报，由可研统一保障。</div>
+
+  <h3 id="s2-sum"><a class="anchor" href="#s2-sum">§</a>本节汇总</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>类别</th><th>金额（万）</th><th>结论</th><th>行动建议</th></tr></thead>
+    <tbody>
+      <tr class="row-warn"><td>物理软件申报</td><td>240</td><td><span class="badge warn">⚠️ 差 16.7%</span></td><td>与物理学科沟通压缩至 200 万</td></tr>
+      <tr class="row-warn"><td>化学数据库授权（A类）</td><td>~57</td><td><span class="badge warn">⚠️ 归类错误</span></td><td>移至数据采购表，与可研对应</td></tr>
+      <tr class="row-err"><td>科研仿真/计算软件（B类）</td><td>~779</td><td><span class="badge err">❌ 可研无对应</span></td><td>判断是否属于项目范畴，再决定保留或删除</td></tr>
+      <tr class="row-err"><td>实验室管理平台（C类）</td><td>429</td><td><span class="badge err">❌ 超范围</span></td><td>建议整体删除</td></tr>
+      <tr class="row-ok"><td>可研平台基础设施软件</td><td>2,305</td><td><span class="badge ok">✅ 已在其他表覆盖</span></td><td>老师无需单独申报，由可研统一保障</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ══ 三、定制开发 ═══════════════════════════════════════════════════════════════ -->
+<section id="s3">
+  <h2 class="sec-title">
+    <a class="anchor" href="#s3" title="复制链接">§</a>
+    <a class="sec-num" href="#s3">三</a>
+    定制软件开发费
+  </h2>
+  <div class="sec-summary">老师申报：7,608.70 万　|　可研：18,285 万　|　差值：+10,676 万（+140%）</div>
+  <div class="sec-note">可研定制开发预算是老师申报的 <strong>2.4 倍</strong>，差距主要来自：可研额外安排了 5,123 万的公共平台定制开发（老师未申报），以及各学科专项可研也普遍高于老师。大多数学科需求可被可研覆盖，但<strong>地理学科存在结构性问题</strong>。</div>
+
+  <h3 id="s3-1"><a class="anchor" href="#s3-1">§</a>3.1 逐学科对比</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>学科</th><th>老师申报（万）</th><th>可研学科专项（万）</th><th>差值</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr class="row-warn"><td>数学</td><td>900</td><td>1,880</td><td>+980</td><td><span class="badge warn">⚠️ 方向有差异</span></td></tr>
+      <tr class="row-warn"><td>物理</td><td>2,115</td><td>1,880</td><td>-235（-11.1%）</td><td><span class="badge warn">⚠️ 略有缺口</span></td></tr>
+      <tr class="row-ok"><td>化学</td><td>779</td><td>3,522</td><td>+2,743</td><td><span class="badge ok">✅ 可满足</span></td></tr>
+      <tr class="row-ok"><td>天文</td><td>0</td><td>2,304</td><td>+2,304</td><td><span class="badge ok">✅ 可研已保障</span></td></tr>
+      <tr class="row-err"><td>地理</td><td>1,775</td><td>804</td><td>-971（-54.7%）</td><td><span class="badge err">❌ 缺口大+超范围</span></td></tr>
+      <tr class="row-warn"><td>生物</td><td>2,040</td><td>2,772</td><td>+732</td><td><span class="badge warn">⚠️ 少数待确认</span></td></tr>
+      <tr class="row-total"><td>学科小计</td><td>7,609</td><td>13,162</td><td>+5,553</td><td></td></tr>
+      <tr><td>公共平台</td><td>—</td><td>5,123</td><td>—</td><td>老师未申报，可研统一保障</td></tr>
+      <tr class="row-total"><td><strong>可研总计</strong></td><td></td><td><strong>18,285</strong></td><td></td><td></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="s3-2"><a class="anchor" href="#s3-2">§</a>3.2 各学科详细说明</h3>
+  <div class="callout ok">✅ <strong>化学（779万 vs 3,522万）</strong> — 可研是老师申报的 4.5 倍，方向高度重叠，化学定制开发需求基本可被满足。</div>
+  <div class="callout ok">✅ <strong>天文（0万 vs 2,304万）</strong> — 天文老师未申报任何定制开发，可研已安排 2,304 万的天文专项引擎，需求由可研统一保障。</div>
+  <div class="callout warn">⚠️ <strong>数学（900万 vs 1,880万）</strong> — 方向有差异：老师申报的是<strong>推理引擎</strong>（ReasLab 400万、Danus 猜想证明引擎 200万），偏向"用语料做AI推理"；可研安排的是<strong>标注和图谱工具</strong>，偏向"建设语料库"。老师申报的推理引擎是否属于本项目建设范畴需明确。</div>
+  <div class="callout warn">⚠️ <strong>物理（2,115万 vs 1,880万）</strong> — 差 235 万（-11.1%），略超 10%，且物理申报仍为整体一笔，无任何功能明细。需物理学科补充定制开发明细后重新比对。</div>
+  <div class="callout warn">⚠️ <strong>生物（2,040万 vs 2,772万）</strong> — 功能重叠度较高，主要待确认：野生动物自动识别软件（160万）+ 野生动物监测数据平台（140万）共 <strong>300 万</strong>，可研未见直接对应条目。</div>
+  <div class="callout err">❌ <strong>地理（1,775万 vs 804万）——问题最多</strong></div>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>类别</th><th>代表条目</th><th>金额（万）</th><th>结论</th></tr></thead>
+    <tbody>
+      <tr class="row-err"><td><strong>超范围申报</strong></td><td>三维地震采集/反演、电法反演、DAS光纤软件、城市视觉/语义/环境平台、Course/Test教学平台、本科教学路径、月壤仿真模型</td><td><strong>~835</strong></td><td><span class="badge err">建议删除</span></td></tr>
+      <tr class="row-ok"><td><strong>明确语料库范畴</strong></td><td>海洋地球化学数据中台（×3）、文献标注工具、知识图谱、RAG引擎、深部地球标注工具</td><td>~360</td><td><span class="badge ok">✅ 合理</span>，但可研覆盖不足</td></tr>
+      <tr class="row-warn"><td><strong>待判断</strong></td><td>城市数据管理平台、行星空间数据工具、太阳风耦合工作流、气象数据融合、大模型系统软件</td><td>~445</td><td><span class="badge warn">⚠️ 需确认</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="s3-sum"><a class="anchor" href="#s3-sum">§</a>本节汇总</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>状态</th><th>学科</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr class="row-ok"><td><span class="badge ok">✅ 基本满足</span></td><td>化学、天文</td><td>可研预算充足，功能方向匹配</td></tr>
+      <tr class="row-warn"><td><span class="badge warn">⚠️ 需要明确</span></td><td>数学</td><td>推理引擎（600万）方向与可研不同，需确认是否属于本项目</td></tr>
+      <tr class="row-warn"><td><span class="badge warn">⚠️ 需要补明细</span></td><td>物理</td><td>2,115万整体填报，无法细比，需拆分</td></tr>
+      <tr class="row-warn"><td><span class="badge warn">⚠️ 待确认</span></td><td>生物</td><td>野生动物相关（300万）可研未覆盖，需确认是否在采集范围内</td></tr>
+      <tr class="row-err"><td><span class="badge err">❌ 问题最多</span></td><td>地理</td><td>约835万超范围应删除；语料库合理需求与可研覆盖方向不完全匹配</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ══ 四、技术外协 ════════════════════════════════════════════════════════════════ -->
+<section id="s4">
+  <h2 class="sec-title">
+    <a class="anchor" href="#s4" title="复制链接">§</a>
+    <a class="sec-num" href="#s4">四</a>
+    技术外协费
+  </h2>
+  <div class="sec-summary">老师申报：6,169.25 万　|　可研：5,000 万　|　差值：-1,169 万（-19%）</div>
+  <div class="sec-note">本表尚未完成逐条比对，以下为基于可研结构的整体判断。两表口径差异大：可研技术外协为委托高校/院所承担跨学科共性研究和平台验证；老师申报则包含大量学科数据生产外协（人工标注、清洗、质检等），可研将这部分体现在"数据加工"科目中，<strong>不宜直接对比总额</strong>。</div>
+  <p><strong>需关注的调整点：</strong></p>
+  <ul>
+    <li>数据加工表第二段（化学实验表征测试、生物检测服务等约 <strong>1,708 万</strong>）应移入技术外协；移入后老师实际技术外协约 <strong>7,877 万</strong>，超出可研 5,000 万近 <strong>58%</strong>，整体偏高</li>
+    <li>天文视向速度测量（120 万）、地理外场观测（20 万）亦应从数据加工移入此表</li>
+    <li>建议待技术外协表完成逐条对比后，统一核减与可研重叠或超范围的条目</li>
+  </ul>
+</section>
+
+<!-- ══ 五、数据采购 ════════════════════════════════════════════════════════════════ -->
+<section id="s5">
+  <h2 class="sec-title">
+    <a class="anchor" href="#s5" title="复制链接">§</a>
+    <a class="sec-num" href="#s5">五</a>
+    数据采购费
+  </h2>
+  <div class="sec-summary">老师申报：8,710.84 万　|　可研：6,991 万　|　差值：-1,720 万（-20%）</div>
+  <div class="sec-note">老师申报超出可研 1,720 万，问题不在总量，而在于部分条目属于公开免费数据或超出语料库定位。<strong>天文数据采购占全部申报的 75%</strong>，是核心问题来源。</div>
+
+  <h3 id="s5-1"><a class="anchor" href="#s5-1">§</a>5.1 逐学科状态</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>学科</th><th>老师申报（万）</th><th>主要问题</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr class="row-ok"><td>数学</td><td>500</td><td>可研有对应数学论文/图书全文包</td><td><span class="badge ok">✅</span></td></tr>
+      <tr class="row-warn"><td>物理</td><td>263</td><td>可研有高能装置数据+物理期刊；但物理整体未拆分</td><td><span class="badge warn">⚠️</span></td></tr>
+      <tr class="row-warn"><td>化学</td><td>327.84</td><td>期刊/晶体数据库基本覆盖；专利数据库（~40万）可研无对应</td><td><span class="badge warn">⚠️</span></td></tr>
+      <tr class="row-err"><td><strong>天文</strong></td><td><strong>6,550</strong></td><td>约 <strong>1,200 万为公开免费数据</strong>，约 <strong>3,100 万可研无覆盖</strong></td><td><span class="badge err">❌</span></td></tr>
+      <tr class="row-err"><td>地理</td><td>610</td><td>城市感知类数据（遥感/街景/信令/企业，约 400 万）超出语料库定位</td><td><span class="badge err">❌</span></td></tr>
+      <tr class="row-warn"><td>生物</td><td>460</td><td>单细胞/基因组大部分可研覆盖；野生动物（120 万）无对应</td><td><span class="badge warn">⚠️</span></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="s5-2"><a class="anchor" href="#s5-2">§</a>5.2 重点问题：天文数据采购（6,550 万）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>类别</th><th>代表条目</th><th>金额（万）</th><th>建议</th></tr></thead>
+    <tbody>
+      <tr class="row-ok"><td><span class="badge ok">✅ 可研已覆盖</span></td><td>ALMA、Subaru HSC/PFS、ESO/VLT、WFST、LAMOST、VLA</td><td>~2,250</td><td>保留</td></tr>
+      <tr class="row-warn"><td><span class="badge warn">⚠️ 公开免费</span></td><td>SDSS、GAIA、WISE、引力波、Kepler/TESS</td><td>~1,200</td><td>移至数据加工费（下载整理成本），采购费删除</td></tr>
+      <tr class="row-err"><td><span class="badge err">❌ 需重新核查</span></td><td>韦布JWST（600万）、DESI（450万）、宇宙学模拟（700万）、超新星模拟（400万）等</td><td>~3,100</td><td>与天文老师确认金额合理性和采购必要性</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="s5-3"><a class="anchor" href="#s5-3">§</a>5.3 其他问题条目</h3>
+  <ul>
+    <li><strong>化学专利数据库</strong>（核燃料循环/稀土/材料专利，约 40 万）：可研全表无专利数据库，需单独申请或删除</li>
+    <li><strong>地理城市感知数据</strong>（遥感影像 100 万 + 街景 100 万 + 手机信令 100 万 + 企业信息 50 万 + 产业图谱 50 万 = <strong>400 万</strong>）：超出地球系统科学语料库定位，建议删除</li>
+    <li><strong>生物野生动物补充数据</strong>（120 万）：可研无对应，需确认是否在项目范围内</li>
+  </ul>
+
+  <h3 id="s5-sum"><a class="anchor" href="#s5-sum">§</a>本节汇总</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>操作</th><th>涉及金额（万）</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr class="row-ok"><td>保留</td><td>~4,210</td><td>可研已覆盖的条目（数学、化学主体、生物主体、天文6条）</td></tr>
+      <tr class="row-warn"><td>移至数据加工费</td><td>~1,200</td><td>天文公开免费档案，将采购费转为下载/整理成本</td></tr>
+      <tr class="row-warn"><td>重新核查金额</td><td>~3,100</td><td>天文韦布/DESI/模拟数据等，金额合理性存疑</td></tr>
+      <tr class="row-err"><td>建议删除</td><td>~750</td><td>地理城市感知数据（400万）+ 化学专利（40万）+ 生物野生动物（120万）+ 其他不合规</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ══ 六、数据加工 ════════════════════════════════════════════════════════════════ -->
+<section id="s6">
+  <h2 class="sec-title">
+    <a class="anchor" href="#s6" title="复制链接">§</a>
+    <a class="sec-num" href="#s6">六</a>
+    数据加工费
+  </h2>
+  <div class="sec-summary">老师申报：14,870.57 万　|　可研：10,887 万　|　差值：-3,984 万（-27%）</div>
+  <div class="sec-note">老师比可研多申报约 3,984 万，但绝大部分差距来自<strong>归类错误</strong>：老师数据加工表内混入了大量实验表征测试费，这些应移至技术外协。</div>
+
+  <h3 id="s6-1"><a class="anchor" href="#s6-1">§</a>6.1 表内结构问题（最大问题）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>段落</th><th>行号</th><th>内容性质</th><th>应归科目</th><th>金额（万）</th></tr></thead>
+    <tbody>
+      <tr class="row-ok"><td>第一段</td><td>3–99</td><td>LLM/API调用费、人工标注、OCR、数据清洗</td><td><span class="badge ok">数据加工 ✅</span></td><td>~9,579</td></tr>
+      <tr class="row-err"><td>第二段</td><td>100–218</td><td><strong>化学实验表征</strong>（SEM/TEM/XRD/同步辐射/HPLC/蛋白表达/核磁等）、检测服务、科研验证</td><td><span class="badge err">技术外协 ❌</span></td><td>~5,291</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout err">❌ <strong>第二段化学实验表征（约 1,708 万）必须整体移出</strong>，写入"数据加工"是归类错误。另有特殊情况：<br>
+    • <strong>行213：中国人群肿瘤全基因组数据（2,400 万）</strong> — 数据采购，非数据加工，必须移至数据采购表<br>
+    • <strong>行199：天体视向速度测量（120 万）</strong>、<strong>行204：地理外场观测（20 万）</strong> — 均应移至技术外协费
+  </div>
+
+  <h3 id="s6-2"><a class="anchor" href="#s6-2">§</a>6.2 第一段主要问题（API调用类）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>问题</th><th>代表条目</th><th>金额（万）</th><th>建议</th></tr></thead>
+    <tbody>
+      <tr class="row-warn"><td>金额偏高</td><td>数学 LLM API（行3-5，共3,000万）、生物医学各300万×6条</td><td>~4,800</td><td>重新核查计算依据，合理压缩</td></tr>
+      <tr class="row-err"><td>外资模型</td><td>明确指定 OpenAI GPT-5.5（行18、行64）</td><td>26.71</td><td>切换为国产大模型</td></tr>
+      <tr class="row-warn"><td>应移至技术外协</td><td>量子化学数据生成（45万）、光化学非绝热动力学数据生成（40万）、量子动力学数据生成（55万）</td><td>140</td><td>科学计算服务，移至技术外协费</td></tr>
+      <tr class="row-warn"><td>物理未拆分</td><td>物理第一段1,307万 + 第二段460万</td><td>1,767</td><td>需老师拆分类型明细</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout info">💡 可研数据加工（10,887 万）按<strong>产出数据集类型</strong>定义（201 类），老师按<strong>成本工具</strong>定义（API费、人工费）。两者是同一件事的不同视角，结构上可对应，无根本冲突，但老师申报需重新按可研格式整理。</div>
+
+  <h3 id="s6-sum"><a class="anchor" href="#s6-sum">§</a>本节汇总</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>操作</th><th>涉及金额（万）</th><th>说明</th></tr></thead>
+    <tbody>
+      <tr class="row-ok"><td>保留（数据加工）</td><td>~6,000</td><td>人工标注、合规API调用、OCR、标注质检等</td></tr>
+      <tr class="row-warn"><td>重新核查压缩</td><td>~3,579</td><td>数学/生物医学超大额API费，需细化依据</td></tr>
+      <tr class="row-err"><td>移至技术外协</td><td>~1,993</td><td>化学实验表征（1,708）+ 数据生成（140）+ 天文观测（120）+ 外场调研（20）+ 其他检测</td></tr>
+      <tr class="row-err"><td>移至数据采购</td><td>2,400</td><td>生物肿瘤基因组数据（行213），归类完全错误</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ══ 七、算力租赁 ════════════════════════════════════════════════════════════════ -->
+<section id="s7">
+  <h2 class="sec-title">
+    <a class="anchor" href="#s7" title="复制链接">§</a>
+    <a class="sec-num" href="#s7">七</a>
+    算力租赁费
+  </h2>
+  <div class="sec-summary">老师申报：4,593.44 万　|　可研：4,917 万　|　差值：+323.56 万（+7%）</div>
+  <div class="sec-note">总量接近（差值仅 7%），但几乎所有老师申报的条目均需调整平台选型——可研全部指定华为昇腾 910B，老师申报大量使用 NVIDIA GPU 和不合规的消费级平台。</div>
+
+  <h3 id="s7-1"><a class="anchor" href="#s7-1">§</a>7.1 可研算力租赁配置（全为昇腾 910B）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>平台</th><th>台数</th><th>月数</th><th>金额（万）</th></tr></thead>
+    <tbody>
+      <tr><td>国家超算中心</td><td>136 台</td><td>8 月</td><td>3,264</td></tr>
+      <tr><td>华为</td><td>52 台</td><td>8 月</td><td>1,248</td></tr>
+      <tr><td>鹏城云脑</td><td>15 台</td><td>9 月</td><td>405</td></tr>
+    </tbody>
+    <tfoot><tr><td><strong>合计</strong></td><td><strong>203 台</strong></td><td></td><td><strong>4,917</strong></td></tr></tfoot>
+  </table></div>
+
+  <h3 id="s7-2"><a class="anchor" href="#s7-2">§</a>7.2 老师申报问题分类</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>问题类型</th><th>代表条目</th><th>金额（万）</th><th>建议</th></tr></thead>
+    <tbody>
+      <tr class="row-ok"><td><span class="badge ok">✅ 符合要求</span></td><td>明确华为云/华为昇腾（序号9/15/23/25/26/52/53）</td><td>~390</td><td>保留</td></tr>
+      <tr class="row-warn"><td><span class="badge warn">⚠️ 需确认昇腾支持</span></td><td>曙光超算（多条）、嘉庚智算、并行科技、东方超算、国家超算中心等</td><td>~885</td><td>确认是否提供昇腾910B节点后保留或迁移</td></tr>
+      <tr class="row-warn"><td><span class="badge warn">⚠️ 需切换平台</span></td><td>阿里云（NVIDIA）、腾讯云、北大HPC</td><td>~700</td><td>迁移至可研三类指定平台（昇腾910B）</td></tr>
+      <tr class="row-err"><td><span class="badge err">❌ 不合规平台</span></td><td><strong>AutoDL（116万）</strong>、智星云/SAI赛先生（48万）、潞晨云（10万）</td><td><strong>174</strong></td><td>消费级/非正规平台，不符合科研采购规范，必须替换</td></tr>
+      <tr class="row-err"><td><span class="badge err">❌ 最大单条</span></td><td><strong>地理 H800/A800/H20 GPU云（340万）</strong></td><td><strong>340</strong></td><td>明确 NVIDIA 架构，必须切换昇腾</td></tr>
+      <tr class="row-err"><td><span class="badge err">❌ 归类错误</span></td><td>云端存储/对象存储/运维与安全（行40/47/67/63）</td><td>~40</td><td>非算力，移至其他科目</td></tr>
+      <tr class="row-err"><td><span class="badge err">❌ 归类错误</span></td><td>PXRD/XRD晶体表征（行31）</td><td>30</td><td>移至技术外协</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="s7-3"><a class="anchor" href="#s7-3">§</a>7.3 各学科问题优先级</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>学科</th><th>申报（万）</th><th>主要问题</th></tr></thead>
+    <tbody>
+      <tr><td>数学</td><td>208</td><td>阿里云NVIDIA，需切换昇腾</td></tr>
+      <tr><td>物理</td><td>1,381</td><td>整体未拆分，需明细+切换昇腾</td></tr>
+      <tr><td>化学</td><td>1,632</td><td>平台混杂（AutoDL/智星云/阿里云），需清理和切换</td></tr>
+      <tr><td>天文</td><td>600</td><td>曙光超算，需确认昇腾910B支持</td></tr>
+      <tr><td>地理</td><td>515</td><td>340万H800最大单条问题，需切换昇腾；运维费（20万）需移出</td></tr>
+      <tr><td>生物</td><td>257</td><td>阿里云NVIDIA需切换；对象存储（5万）需移出</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ══ 八、综合调整 ════════════════════════════════════════════════════════════════ -->
+<section id="s8">
+  <h2 class="sec-title">
+    <a class="anchor" href="#s8" title="复制链接">§</a>
+    <a class="sec-num" href="#s8">八</a>
+    综合调整建议
+  </h2>
+
+  <h3 id="s8-1"><a class="anchor" href="#s8-1">§</a>8.1 各科目总量对比</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>科目</th><th>老师申报（万）</th><th>可研（万）</th><th>差值</th><th>状态</th></tr></thead>
+    <tbody>
+      <tr class="row-warn"><td>硬件设备购置费</td><td>6,723.85</td><td>6,997</td><td>+273</td><td><span class="badge warn">⚠️</span></td></tr>
+      <tr class="row-err"><td>软件购置费</td><td>1,724.02</td><td>2,505</td><td>+781</td><td><span class="badge mix-we">❌+⚠️</span></td></tr>
+      <tr class="row-err"><td>定制软件开发费</td><td>7,608.70</td><td>18,285</td><td>+10,676</td><td><span class="badge mix-ew">⚠️+❌</span></td></tr>
+      <tr class="row-warn"><td>技术外协费</td><td>6,169.25</td><td>5,000</td><td>-1,169</td><td><span class="badge warn">⚠️</span></td></tr>
+      <tr class="row-err"><td>数据采购费</td><td>8,710.84</td><td>6,991</td><td>-1,720</td><td><span class="badge err">❌</span></td></tr>
+      <tr class="row-err"><td>数据加工费</td><td>14,870.57</td><td>10,887</td><td>-3,984</td><td><span class="badge err">❌</span></td></tr>
+      <tr class="row-warn"><td>算力租赁费</td><td>4,593.44</td><td>4,917</td><td>+324</td><td><span class="badge warn">⚠️</span></td></tr>
+      <tr class="row-total"><td><strong>合计</strong></td><td><strong>50,400.67</strong></td><td><strong>59,590</strong></td><td><strong>+9,189</strong></td><td></td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="s8-2"><a class="anchor" href="#s8-2">§</a>8.2 必须立即处理的硬性问题（❌ 红色条目）</h3>
+  <p>以下问题不处理将直接影响申报合规性：</p>
+  <h4>① 归类错误，必须重新移表</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>条目</th><th>当前位置</th><th>应移至</th><th>金额（万）</th></tr></thead>
+    <tbody>
+      <tr class="row-err"><td>化学实验表征（SEM/TEM/XRD/同步辐射/HPLC/蛋白表达等）</td><td>数据加工（第二段）</td><td>技术外协费</td><td>~1,708</td></tr>
+      <tr class="row-err"><td>量子化学/光化学/动力学数据生成外协</td><td>数据加工</td><td>技术外协费</td><td>140</td></tr>
+      <tr class="row-err"><td><strong>生物肿瘤全基因组数据（2,400万）</strong></td><td>数据加工（行213）</td><td>数据采购费</td><td><strong>2,400</strong></td></tr>
+      <tr class="row-err"><td>天文视向速度测量、地理外场观测</td><td>数据加工</td><td>技术外协费</td><td>140</td></tr>
+      <tr class="row-err"><td>化学数据库授权（CSD等）</td><td>软件购置</td><td>数据采购费</td><td>~57</td></tr>
+      <tr class="row-err"><td>云端存储/对象存储/运维安全</td><td>算力租赁</td><td>其他科目</td><td>~40</td></tr>
+      <tr class="row-err"><td>PXRD/XRD晶体表征</td><td>算力租赁</td><td>技术外协费</td><td>30</td></tr>
+    </tbody>
+  </table></div>
+
+  <h4>② 不合规条目，必须删除或替换</h4>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>条目</th><th>问题</th><th>金额（万）</th></tr></thead>
+    <tbody>
+      <tr class="row-err"><td>AutoDL（行30/32）、智星云（行36/38）、潞晨云（行37）</td><td>算力租赁 — 消费级平台，不符合科研采购规范</td><td>174</td></tr>
+      <tr class="row-err"><td>实验室管理系统 ELN/LIMS（化学软件）</td><td>软件购置 — 与语料库无关，超范围</td><td>429</td></tr>
+      <tr class="row-err"><td>地理城市感知数据（遥感影像/街景/信令/企业）</td><td>数据采购 — 超出语料库定位</td><td>~400</td></tr>
+      <tr class="row-err"><td>地理定制开发超范围（仿真平台/教学平台/月壤模型等）</td><td>定制开发 — 明显超出语料库建设范畴</td><td>~835</td></tr>
+      <tr class="row-err"><td>OpenAI GPT-5.5 明确指定（行18、行64、行4/5）</td><td>数据加工 — 外资模型，不可在科研项目中使用</td><td>~27</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="s8-3"><a class="anchor" href="#s8-3">§</a>8.3 需要学科老师补充或确认的问题（⚠️ 黄色条目）</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>问题</th><th>涉及学科</th><th>建议</th></tr></thead>
+    <tbody>
+      <tr class="row-err"><td><strong>物理整体填报未拆分</strong>（硬件1,974万、数据加工1,767万、算力租赁1,381万，合计5,122万）</td><td>物理</td><td>必须拆分为明细条目才能对应可研</td></tr>
+      <tr class="row-warn"><td>天文数据采购约3,100万（韦布/DESI/宇宙学模拟等）金额合理性</td><td>天文</td><td>与天文老师确认是否付费、金额依据</td></tr>
+      <tr class="row-warn"><td>天文公开免费数据（1,200万）从采购移至加工</td><td>天文</td><td>由天文老师确认，修改申报归类</td></tr>
+      <tr class="row-warn"><td>数学LLM API费3,000万的计算依据</td><td>数学</td><td>核查并压缩，与可研数据加工对齐</td></tr>
+      <tr class="row-warn"><td>生物医学API费1,500万（各300万×5条）的计算依据</td><td>生物</td><td>核查并压缩，说明对应产出数据集</td></tr>
+      <tr class="row-err"><td>算力租赁全面切换昇腾910B</td><td>全部学科</td><td>与各学科沟通平台替换方案，评估性能影响</td></tr>
+      <tr class="row-warn"><td>数学推理引擎（600万）是否属于语料库建设范畴</td><td>数学</td><td>由项目组裁定，若保留需补入可研</td></tr>
+      <tr class="row-warn"><td>生物野生动物监测（定制300万+数据120万+算力100万）是否在项目范围内</td><td>生物</td><td>由项目组裁定</td></tr>
+      <tr class="row-warn"><td>化学科研仿真软件（779万）（VASP/Gaussian/Ansys等）是否用于产生语料</td><td>化学</td><td>由项目组裁定，确认后决定保留或删除</td></tr>
+    </tbody>
+  </table></div>
+
+  <h3 id="s8-4"><a class="anchor" href="#s8-4">§</a>8.4 整体建议：调整后的预估金额变化</h3>
+  <div class="tbl-wrap"><table>
+    <thead><tr><th>操作方向</th><th>涉及金额（万）</th><th>净效果</th></tr></thead>
+    <tbody>
+      <tr><td>删除超范围/不合规条目</td><td>-2,000 左右</td><td>降低老师申报总额</td></tr>
+      <tr><td>归类错误重新移表（在总额内部重新分配）</td><td>~4,375</td><td>不影响总额，但各科目金额大幅调整</td></tr>
+      <tr><td>天文数据采购金额核实后压缩</td><td>-1,000 至 -2,000</td><td>降低老师申报总额</td></tr>
+      <tr><td>物理/数学/生物大额API核实后压缩</td><td>-2,000 至 -3,000</td><td>降低老师申报总额</td></tr>
+      <tr><td>算力平台切换（总量不变，供应商变）</td><td>~0</td><td>总额影响小，但需重新签采购协议</td></tr>
+    </tbody>
+  </table></div>
+
+  <div class="callout info" style="margin-top:20px; font-size:14px; line-height:1.8">
+    💡 <strong>调整后老师申报预估合计：约 42,000–45,000 万元</strong>，仍低于可研 59,590 万。差距主要来源于定制软件开发费（可研18,285万 vs 老师7,609万），这是老师申报中<strong>系统性低估最严重的科目</strong>——建议将定制开发的预算需求向可研靠拢，补充各学科在语料平台、AI引擎、知识图谱等方向的定制开发明细。
+  </div>
+</section>
+
+</article>
+</div><!-- #main -->
+
+<!-- Back to top button -->
+<button id="back-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="回到顶部">↑</button>
+
+<script>
+// ── Active sidebar link on scroll ─────────────────────────────────────────────
+const sections = [...document.querySelectorAll('section[id], h3[id]')];
+const links    = [...document.querySelectorAll('#sidenav a')];
+
+function updateActive() {
+  const y = window.scrollY + 90;
+  let cur = '';
+  for (const s of sections) {
+    if (s.offsetTop <= y) cur = s.id;
+  }
+  links.forEach(a => {
+    const target = a.getAttribute('href').slice(1);
+    a.classList.toggle('active', target === cur);
+  });
+  // back-to-top
+  document.getElementById('back-top').classList.toggle('show', window.scrollY > 300);
+}
+window.addEventListener('scroll', updateActive, { passive: true });
+updateActive();
+
+// ── Anchor copy-to-clipboard on click ────────────────────────────────────────
+document.querySelectorAll('.anchor').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const url = location.href.split('#')[0] + a.getAttribute('href');
+    navigator.clipboard?.writeText(url).then(() => {
+      a.textContent = '✓';
+      setTimeout(() => { a.textContent = '§'; }, 1200);
+    });
+    // Still scroll to the section
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+
+// ── sec-num badge click scrolls to section ───────────────────────────────────
+document.querySelectorAll('a.sec-num').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>
