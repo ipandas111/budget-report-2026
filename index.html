@@ -163,6 +163,49 @@ nav a.active .nav-num { background: #60A5FA; color: var(--blue-dark); }
    ──────────────────────────────────────────────────────────────────────────── */
 #main { flex: 1; overflow-x: hidden; min-width: 0; }
 
+/* Download bar */
+.download-bar {
+  background: #fff;
+  border-bottom: 1px solid var(--gray-200);
+  padding: 12px 48px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.download-bar .dl-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gray-600);
+  letter-spacing: .04em;
+  white-space: nowrap;
+}
+.dl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 16px;
+  border-radius: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background .15s, box-shadow .15s;
+  white-space: nowrap;
+}
+.dl-btn.green {
+  background: #E8F5E9;
+  color: #1B5E20;
+  border: 1px solid #A5D6A7;
+}
+.dl-btn.green:hover { background: #C8E6C9; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+.dl-btn.blue {
+  background: var(--blue-pale);
+  color: var(--blue-dark);
+  border: 1px solid #90CAF9;
+}
+.dl-btn.blue:hover { background: #DBEAFE; box-shadow: 0 2px 6px rgba(0,0,0,.08); }
+.dl-btn svg { flex-shrink: 0; }
+
 /* Page header */
 .page-header {
   background: linear-gradient(135deg, var(--blue-dark) 0%, #2563AB 100%);
@@ -520,6 +563,22 @@ tr.row-total td { font-weight: 700; }
     <div class="total-chip">可研报告合计<strong>59,590 万元</strong></div>
     <div class="total-chip">总差值<strong>+9,189 万元</strong></div>
   </div>
+</div>
+
+<div class="download-bar">
+  <span class="dl-label">📎 附件下载</span>
+  <a class="dl-btn green"
+     href="https://github.com/ipandas111/budget-report-2026/raw/main/老师摸排汇总表_V3.xlsx"
+     download>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    老师摸排汇总表 V3
+  </a>
+  <a class="dl-btn blue"
+     href="https://github.com/ipandas111/budget-report-2026/raw/main/可研预算核心表_V2.xlsx"
+     download>
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    可研预算核心表 V2
+  </a>
 </div>
 
 <article>
